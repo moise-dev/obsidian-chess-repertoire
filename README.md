@@ -92,7 +92,7 @@ Expect the numbers to be in the right direction and of the right size, not exact
 - **Move classifications** - seven chess.com-style labels, set with `1`-`7`, shown as a badge on the move and the board.
 - **Drawn positions marked with a ½** - stalemate, insufficient material, the fifty-move rule and repetition, worked out from the board rather than set by hand, so nothing has to be remembered and nothing goes stale.
 - **Board flip** from the control strip.
-- **Notes and drawings** on any move - Markdown notes plus arrows and circles on the board.
+- **Notes and drawings** - Markdown notes on any move, and arrows and circles on the board, including the starting position.
 - **Annotations visible from the move list** - a dot for notes, a dot for arrows, without stepping through the game to find them. The orange dot indicate the presence of a comment, a green dot represents the presence of an annotation.
 - **PGN import that keeps your annotations** - comments become notes, glyphs become classifications, and variations import nested, straight from a chess.com or Lichess game.
 - **Merge several repertoires in a note** into one combined tree.

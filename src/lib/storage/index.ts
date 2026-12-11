@@ -1,10 +1,9 @@
 import { JSONContent } from '@tiptap/react';
-import { Move } from 'chess.js';
+import { DEFAULT_POSITION, Move } from 'chess.js';
 import { DrawShape } from 'chessground/draw';
 import { nanoid } from 'nanoid';
 import { DataAdapter, normalizePath } from 'obsidian';
 import { MoveClassification } from 'src/lib/classification';
-import { ROOT_FEN } from 'src/main';
 
 // 0.0.4 makes variations recursive: every move, wherever it sits, carries its
 // own `variants`. Older files are normalised on load.
@@ -16,7 +15,8 @@ import { ROOT_FEN } from 'src/main';
 // have no move to hang off. Backfilled to `[]` on load.
 // 0.0.8 adds `locked` to the repertoire. Optional, and absent means editable,
 // so there is nothing to migrate.
-export const CURRENT_STORAGE_VERSION = '0.0.8';
+// 0.0.9 adds optional `rootShapes`; absent means there are no starting drawings.
+export const CURRENT_STORAGE_VERSION = '0.0.9';
 
 /** Drill records are their own file and their own version line. */
 export const CURRENT_DRILL_VERSION = '0.0.1';
@@ -95,6 +95,8 @@ export interface ChessRepertoireFileData {
 	 */
 	rootVariants: Variant[];
 	rootFEN: string;
+	/** Drawings on the starting position, which has no move to carry them. */
+	rootShapes?: DrawShape[];
 	/**
 	 * The side the repertoire is written for: the one whose moves are the mainline,
 	 * with the variations holding the other side's replies.
@@ -190,7 +192,7 @@ export class ChessRepertoireDataAdapter {
 			moves: stored.moves ?? [],
 			rootVariants,
 			//Make sure data is compatible with storage version 0.0.1.
-			rootFEN: stored.rootFEN || ROOT_FEN,
+			rootFEN: stored.rootFEN || DEFAULT_POSITION,
 		};
 	}
 
