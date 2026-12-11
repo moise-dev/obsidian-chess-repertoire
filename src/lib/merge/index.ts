@@ -225,6 +225,7 @@ export const mergeRepertoires = (
 
 	const merged = [first];
 	let pending = rest;
+	let rootShapes = first.rootShapes;
 
 	for (let joinedAny = true; joinedAny && pending.length; ) {
 		const waiting: ChessRepertoireFileData[] = [];
@@ -237,6 +238,16 @@ export const mergeRepertoires = (
 			if (join === undefined) {
 				waiting.push(repertoire);
 				continue;
+			}
+
+			// A starting position can join at the root or at a move. Its
+			// drawings fill the same gap as drawings on any shared move.
+			if (repertoire.rootShapes?.length) {
+				if (join) {
+					if (!join.shapes?.length) join.shapes = [...repertoire.rootShapes];
+				} else if (!rootShapes?.length) {
+					rootShapes = repertoire.rootShapes;
+				}
 			}
 
 			graft(trunk, repertoire, join, null);
@@ -254,6 +265,7 @@ export const mergeRepertoires = (
 			moves: trunk.moves,
 			rootVariants: trunk.rootVariants,
 			rootFEN: first.rootFEN,
+			rootShapes: rootShapes?.length ? [...rootShapes] : undefined,
 			playerColor: merged.find((repertoire) => repertoire.playerColor)
 				?.playerColor,
 		},

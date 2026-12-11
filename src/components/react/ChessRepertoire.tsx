@@ -1,5 +1,5 @@
 import { JSONContent } from '@tiptap/react';
-import { Chess, Move } from 'chess.js';
+import { Chess, DEFAULT_POSITION, Move } from 'chess.js';
 import { Api } from 'chessground/api';
 import { DrawShape } from 'chessground/draw';
 import { Draft } from 'immer';
@@ -59,7 +59,6 @@ import {
 	getCurrentMove,
 	getMoveLabel,
 } from 'src/lib/ui-state';
-import { ROOT_FEN } from 'src/main';
 import { useImmerReducer } from 'use-immer';
 import { ConfirmModal } from '../obsidian/ConfirmModal';
 import { ExportModal } from '../obsidian/ExportModal';
@@ -92,7 +91,7 @@ interface AppProps {
 /** Narrowest the widget may be dragged, in px. */
 const MIN_WIDTH = 320;
 
-/** Stable empty array, so an unannotated move does not redraw the board. */
+/** Stable empty array for positions with no drawings. */
 const NO_SHAPES: DrawShape[] = [];
 
 export interface GameState {
@@ -341,7 +340,14 @@ export const ChessRepertoire = ({
 					return draft;
 				}
 				case 'SYNC_SHAPES': {
-					if (!chessView || hasNoMoves) return draft;
+					if (!chessView) return draft;
+
+					if (!draft.currentMove) {
+						if (action.shapes.length) draft.repertoire.rootShapes = action.shapes;
+						else delete draft.repertoire.rootShapes;
+
+						return draft;
+					}
 
 					const move = getCurrentMove(draft);
 
@@ -964,6 +970,13 @@ export const ChessRepertoire = ({
 
 	/** Whether the board takes arrows, and whether it keeps the ones it takes. */
 	const drawing = boardDrawing({ isTraining: trainer.isActive, isLocked });
+	const positionShapes = gameState.currentMove
+		? gameState.currentMove.shapes
+		: gameState.repertoire.rootShapes;
+	const syncShapes = useCallback(
+		(shapes: DrawShape[]) => dispatch({ type: 'SYNC_SHAPES', shapes }),
+		[dispatch]
+	);
 
 	/**
 	 * A shortcut the repertoire wants, or false to let it pass.
@@ -1128,23 +1141,15 @@ export const ChessRepertoire = ({
 									: dispatch({ type: 'ADD_MOVE_TO_HISTORY', move })
 							}
 							isViewOnly={trainer.isBoardLocked}
-							// A session neither shows the arrows saved on a move nor records
+							// A session neither shows saved drawings nor records
 							// any drawn during it: they are usually the plan, which is the
 							// thing being asked, and writing them back would mean a drill
 							// could edit the repertoire. A locked repertoire goes further
 							// and takes none at all - see `boardDrawing`.
 							canDraw={drawing.enabled}
 							savesShapes={drawing.saved}
-							syncShapes={(shapes: DrawShape[]) => {
-								if (!drawing.saved) return;
-
-								dispatch({ type: 'SYNC_SHAPES', shapes });
-							}}
-							shapes={
-								trainer.isActive
-									? NO_SHAPES
-									: gameState.currentMove?.shapes ?? NO_SHAPES
-							}
+							syncShapes={syncShapes}
+							shapes={trainer.isActive ? NO_SHAPES : positionShapes ?? NO_SHAPES}
 							autoShapes={autoShapes}
 						/>
 					</div>
@@ -1217,7 +1222,7 @@ export const ChessRepertoire = ({
 							pgn: exportPgn(
 								gameState.repertoire,
 								gameState.repertoire.rootFEN,
-								ROOT_FEN,
+								DEFAULT_POSITION,
 								gameState.repertoire.header?.title ?? null
 							),
 						}).open();

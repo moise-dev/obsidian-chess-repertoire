@@ -1,3 +1,4 @@
+import { DrawShape } from 'chessground/draw';
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { mergeDrillStats, mergeRepertoires } from '../src/lib/merge';
@@ -48,6 +49,8 @@ const va = (moves: ChessRepertoireMove[], parentMoveId = '') => ({
 });
 
 const ROOT = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const GREEN_ARROW: DrawShape = { orig: 'e2', dest: 'e4', brush: 'green' };
+const RED_ARROW: DrawShape = { orig: 'd2', dest: 'd4', brush: 'red' };
 
 const repertoire = (
 	moves: ChessRepertoireMove[],
@@ -76,6 +79,19 @@ describe('mergeRepertoires', () => {
 
 		assert.deepEqual(outline(merged.repertoire.moves), ['e4', 'e5']);
 		assert.equal(merged.skipped, 0);
+	});
+
+	it('keeps the first drawings contributed at a shared starting position', () => {
+		const { repertoire: merged } = mergeRepertoires(
+			[
+				repertoire([]),
+				repertoire([], { rootShapes: [GREEN_ARROW] }),
+				repertoire([], { rootShapes: [RED_ARROW] }),
+			],
+			'0.0.9'
+		);
+
+		assert.deepEqual(merged.rootShapes, [GREEN_ARROW]);
 	});
 
 	it('adds nothing when the second repertoire says the same thing', () => {
@@ -267,6 +283,21 @@ describe('mergeRepertoires', () => {
 				'b4',
 				'Nxe5',
 			]);
+		});
+
+		it('keeps drawings at the position a continuation starts from', () => {
+			const rootShapes = [RED_ARROW];
+			const { repertoire: merged } = mergeRepertoires(
+				[
+					{ ...base(), rootShapes: [GREEN_ARROW] },
+					{ ...middle(), rootShapes },
+					repertoire([], { rootFEN: AFTER_H6, rootShapes: [GREEN_ARROW] }),
+				],
+				'0.0.9'
+			);
+
+			assert.deepEqual(merged.rootShapes, [GREEN_ARROW]);
+			assert.deepEqual(merged.moves[1].shapes, rootShapes);
 		});
 
 		it('chains three of them end to end', () => {
