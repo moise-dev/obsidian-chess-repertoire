@@ -8,6 +8,12 @@ Notable changes to Chess Repertoire, newest first. The format follows
 
 ### Fixed
 
+- **In a long game the notes stay under the board instead of below the
+  screen.** The move list grew with the game and took the whole widget with
+  it, so past twenty-odd moves the notes were only reached by scrolling the
+  note. The list now stops at the board's height and scrolls inside it,
+  following the current move. Where it is cut, it fades out with a `···` to
+  say the line goes on.
 - **On a phone the board no longer runs off the side of the screen.** The
   widget's padding and border were added on top of the full width of the
   note, so it was 22px wider than the space it sits in: lost in a desktop

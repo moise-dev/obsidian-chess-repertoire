@@ -33,9 +33,16 @@ const useScrollIntoView = <T extends HTMLElement>(isCurrentMove: boolean) => {
 
 		if (!move || !list) return;
 
+		// The fade's height is read from the stylesheet that draws it, so the
+		// two cannot drift apart.
+		const fade = parseFloat(
+			getComputedStyle(list).getPropertyValue('--cs-move-fade')
+		);
+
 		const offset = scrollOffsetToShow(
 			move.getBoundingClientRect(),
-			list.getBoundingClientRect()
+			list.getBoundingClientRect(),
+			Number.isFinite(fade) ? fade : 0
 		);
 
 		if (offset)
