@@ -4,6 +4,16 @@ Notable changes to Chess Repertoire, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **On a phone the board no longer runs off the side of the screen.** The
+  widget's padding and border were added on top of the full width of the
+  note, so it was 22px wider than the space it sits in: lost in a desktop
+  margin, but on a phone enough to cut off the edge of the board. The same
+  sum made the widget jump by that much at the start of a resize.
+
 ## [1.8.1] - 2026-11-07
 
 ### Fixed
