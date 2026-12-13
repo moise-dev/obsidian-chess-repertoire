@@ -41,7 +41,7 @@ export const Controls = (props: ControlActions) => {
 	return (
 		<div className="cs-controls">
 			<button
-				className="cs-icon-button"
+				className="cs-icon-button cs-jump-button"
 				title="Start position"
 				aria-label="Go to the start position"
 				disabled={props.isTraining}
@@ -68,7 +68,7 @@ export const Controls = (props: ControlActions) => {
 				<ArrowRight size={22} />
 			</button>
 			<button
-				className="cs-icon-button"
+				className="cs-icon-button cs-jump-button"
 				title="Last move"
 				aria-label="Go to the last move"
 				disabled={props.isTraining}

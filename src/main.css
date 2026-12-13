@@ -1135,6 +1135,16 @@
 	padding: 0 12px;
 }
 
+/* The jumps to either end sit apart from the single steps: side by side at a
+   finger's size, a thumb going back one move took the board to the start. */
+.chess-repertoire.is-mobile .cs-jump-button:first-child {
+	margin-right: 14px;
+}
+
+.chess-repertoire.is-mobile .cs-jump-button:not(:first-child) {
+	margin-left: 14px;
+}
+
 /* A move is tapped rather than clicked, so a row is a finger tall. */
 .chess-repertoire.is-mobile .move-item-container {
 	grid-auto-rows: minmax(40px, auto);

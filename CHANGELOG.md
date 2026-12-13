@@ -13,6 +13,9 @@ Notable changes to Chess Repertoire, newest first. The format follows
   note, so it was 22px wider than the space it sits in: lost in a desktop
   margin, but on a phone enough to cut off the edge of the board. The same
   sum made the widget jump by that much at the start of a resize.
+- **On a phone the buttons to the first and last move sit apart from the
+  previous and next buttons**, so a thumb going back one move no longer takes
+  the board to the start of the line.
 
 ## [1.8.1] - 2026-11-07
 
