@@ -187,9 +187,9 @@ A locked repertoire keeps the arrow keys and gives up the classification ones, s
 
 ## On mobile
 
-On a phone or tablet a repertoire is for reading and drilling. Step through it with the buttons or by tapping a move, play a recorded move on the board to follow its line, flip the board, and run a drill exactly as on the desktop; the drill's history is saved the same way.
+On a phone or tablet a repertoire is for reading and drilling. Step through it with the buttons or by tapping a move, play a recorded move on the board to follow its line, and run a drill exactly as on the desktop; the drill's history is saved the same way.
 
-Everything that writes stays on the desktop. Editing, notes, arrows, the lock, the map, export and resizing are not offered, the insert and merge commands are not there, and a repertoire is read-only whether or not it is locked.
+Everything that writes stays on the desktop. Editing, notes, arrows, the lock, the map, export, flipping the board and resizing are not offered, the insert and merge commands are not there, and a repertoire is read-only whether or not it is locked.
 
 For the boards to find their files, two things have to reach the phone besides the notes:
 

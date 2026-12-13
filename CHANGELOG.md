@@ -14,6 +14,10 @@ Notable changes to Chess Repertoire, newest first. The format follows
   The rule that should have given the stacked list its own height came
   earlier in the stylesheet and lost to it. A test now checks the stylesheet
   for that ordering mistake.
+- **On a phone the control row no longer has a flip button.** The board
+  opens turned for the side the repertoire is written for and a drill turns
+  it itself, so on a phone it was only one more button to press by mistake.
+  The row is down to the four move buttons and the drill.
 
 ## [1.8.2] - 2026-12-13
 

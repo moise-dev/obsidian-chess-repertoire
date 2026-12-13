@@ -1214,7 +1214,7 @@
  * Keyed off the widget's own `is-mobile`, set from the same flag that makes it
  * read-only, rather than Obsidian's `body.is-mobile`: the two would only ever
  * disagree by accident, and this way the CSS cannot. 44px is Apple's smallest
- * comfortable touch target; the row has room for it now that only six buttons
+ * comfortable touch target; the row has room for it now that only five buttons
  * are left in it.
  */
 .chess-repertoire.is-mobile .cs-icon-button {
