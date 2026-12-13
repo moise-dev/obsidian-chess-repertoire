@@ -4,6 +4,17 @@ Notable changes to Chess Repertoire, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **On a phone the move list and the buttons under it are back.** 1.8.2 held
+  the move list to the board's height, and on a narrow screen, where the list
+  sits under the board rather than beside it, that left it no height at all.
+  The rule that should have given the stacked list its own height came
+  earlier in the stylesheet and lost to it. A test now checks the stylesheet
+  for that ordering mistake.
+
 ## [1.8.2] - 2026-12-13
 
 ### Fixed

@@ -203,12 +203,6 @@
 	.chess-repertoire .cs-main {
 		grid-template-columns: minmax(0, 1fr);
 	}
-
-	.chess-repertoire .cs-side {
-		height: auto;
-		min-height: 0;
-		max-height: 240px;
-	}
 }
 
 /* ------------------------------------------------------------------ *
@@ -300,6 +294,21 @@
 	height: 0;
 	min-height: 100%;
 	overflow: hidden;
+}
+
+/*
+ * Stacked under the board there is no board beside it to take a height from,
+ * and the zero height above would fold the panel, buttons and all, to nothing.
+ * Here and not with the stacking rule further up: the selectors weigh the
+ * same, so whichever comes later wins, and up there it lost - 1.8.2 shipped
+ * with no move list and no buttons on a phone.
+ */
+@container (max-width: 470px) {
+	.chess-repertoire .cs-side {
+		height: auto;
+		min-height: 0;
+		max-height: 240px;
+	}
 }
 
 .chess-repertoire .cs-side-header {
