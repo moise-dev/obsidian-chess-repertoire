@@ -1,7 +1,8 @@
 import * as React from 'react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MoveClassification } from 'src/lib/classification';
 import { moveNumberAtPly } from 'src/lib/move-tree';
+import { overflowEdges } from 'src/lib/scroll';
 import { ChessRepertoireMove, Variant } from 'src/lib/storage';
 import { ControlActions, Controls } from './Controls';
 import { MoveItem, VariantMoveItem, VariationAction } from './MoveItems';
@@ -18,6 +19,46 @@ const chunkArray = <T,>(array: T[], chunkSize: number, offsetByOne = false) => {
 
 		return resultArray;
 	}, [] as T[][]);
+};
+
+/**
+ * Which edges of the move list have more beyond them, kept current as it
+ * scrolls, as the panel resizes and as moves are added or removed. The list is
+ * held to the board's height, so a long game scrolls inside it rather than
+ * pushing the notes off the screen, and these say where it has been cut.
+ */
+const useOverflowEdges = (ref: React.RefObject<HTMLElement>) => {
+	const [edges, setEdges] = useState({ above: false, below: false });
+
+	useEffect(() => {
+		const box = ref.current;
+		if (!box) return;
+
+		const update = () =>
+			setEdges((current) => {
+				const next = overflowEdges(box);
+				// Scroll events come by the dozen: same answer, same object, no render.
+				return next.above === current.above && next.below === current.below
+					? current
+					: next;
+			});
+
+		update();
+		box.addEventListener('scroll', update, { passive: true });
+
+		// The box for a resize, its content for a move added or a variation
+		// opened: either changes how much is left to scroll.
+		const observer = new ResizeObserver(update);
+		observer.observe(box);
+		for (const child of Array.from(box.children)) observer.observe(child);
+
+		return () => {
+			box.removeEventListener('scroll', update);
+			observer.disconnect();
+		};
+	}, [ref]);
+
+	return edges;
 };
 
 /** Everything the recursive variation rendering needs but does not change. */
@@ -271,6 +312,9 @@ export const PgnViewer = React.memo((props: PgnViewerProps) => {
 		);
 	}, [firstPlayer, history, isTraining]);
 
+	const listRef = useRef<HTMLDivElement>(null);
+	const edges = useOverflowEdges(listRef);
+
 	return (
 		<div className="cs-side">
 			<div className="cs-side-header">
@@ -281,83 +325,91 @@ export const PgnViewer = React.memo((props: PgnViewerProps) => {
 					isLocked={isLocked}
 				/>
 			</div>
-			<div className="move-item-section">
-				{isTraining && (
-					<p className="cs-empty-state">
-						Moves are hidden while training. Ask for a hint if you are stuck.
-					</p>
-				)}
-				{!isTraining && !history.length && (
-					<p className="cs-empty-state">
-						No moves yet. Play a move on the board to start the line.
-					</p>
-				)}
-				<div className="move-item-container">
-					{movePairs.map((pair, pairIndex) => {
-						const [white, black] = pair;
-						const variations = [white, black].filter(
-							(entry) => entry?.move.variants?.length
-						);
+			<div
+				className={`cs-move-list${edges.above ? ' has-more-above' : ''}${
+					edges.below ? ' has-more-below' : ''
+				}`}
+			>
+				<div className="move-item-section" ref={listRef}>
+					{isTraining && (
+						<p className="cs-empty-state">
+							Moves are hidden while training. Ask for a hint if you are stuck.
+						</p>
+					)}
+					{!isTraining && !history.length && (
+						<p className="cs-empty-state">
+							No moves yet. Play a move on the board to start the line.
+						</p>
+					)}
+					<div className="move-item-container">
+						{movePairs.map((pair, pairIndex) => {
+							const [white, black] = pair;
+							const variations = [white, black].filter(
+								(entry) => entry?.move.variants?.length
+							);
 
-						return (
-							<React.Fragment key={white.move.moveId}>
-								<p className="move-indicator center">{pairIndex + initialMoveNumber}</p>
-								{firstPlayer === 'b' && !black && pairIndex === 0 && (
-									<MoveItem
-										san={'...'}
-										isCurrentMove={false}
-										onMoveItemClick={() => {}}
-									/>
-								)}
-								{[white, black].map(
-									(entry) =>
-										entry && (
-											<MoveItem
-												key={entry.move.moveId}
-												san={entry.move.san}
-												comment={entry.move.comment}
-												shapes={entry.move.shapes}
-												classification={entry.move.classification}
-												excluded={entry.move.excluded}
-												isDraw={drawnMoveIds.has(entry.move.moveId)}
-												isUndrilled={excludedMoveIds.has(entry.move.moveId)}
-												onSetExcluded={(excluded) =>
-													onSetExcluded(entry.move.moveId, excluded)
-												}
-												isLocked={isLocked}
-												isCurrentMove={entry.move.moveId === currentMoveId}
-												onMoveItemClick={() => onMoveItemClick(entry.move.moveId)}
-												onClassify={(classification) =>
-													onClassify(entry.move.moveId, classification)
-												}
-												onDeleteMove={() => onDeleteMove(entry.move.moveId)}
-											/>
-										)
-								)}
-								{/* The alternatives to the first move come before the ones
+							return (
+								<React.Fragment key={white.move.moveId}>
+									<p className="move-indicator center">
+										{pairIndex + initialMoveNumber}
+									</p>
+									{firstPlayer === 'b' && !black && pairIndex === 0 && (
+										<MoveItem
+											san={'...'}
+											isCurrentMove={false}
+											onMoveItemClick={() => {}}
+										/>
+									)}
+									{[white, black].map(
+										(entry) =>
+											entry && (
+												<MoveItem
+													key={entry.move.moveId}
+													san={entry.move.san}
+													comment={entry.move.comment}
+													shapes={entry.move.shapes}
+													classification={entry.move.classification}
+													excluded={entry.move.excluded}
+													isDraw={drawnMoveIds.has(entry.move.moveId)}
+													isUndrilled={excludedMoveIds.has(entry.move.moveId)}
+													onSetExcluded={(excluded) =>
+														onSetExcluded(entry.move.moveId, excluded)
+													}
+													isLocked={isLocked}
+													isCurrentMove={entry.move.moveId === currentMoveId}
+													onMoveItemClick={() => onMoveItemClick(entry.move.moveId)}
+													onClassify={(classification) =>
+														onClassify(entry.move.moveId, classification)
+													}
+													onDeleteMove={() => onDeleteMove(entry.move.moveId)}
+												/>
+											)
+									)}
+									{/* The alternatives to the first move come before the ones
 								    hanging off it: they replace an earlier move, so they
 								    belong higher in the list. */}
-								{pairIndex === 0 && (
-									<Variations
-										key="variants-root"
-										variants={rootVariants}
-										startPly={0}
-										depth={1}
-										{...context}
-									/>
-								)}
-								{variations.map((entry) => (
-									<Variations
-										key={`variants-${entry.move.moveId}`}
-										variants={entry.move.variants}
-										startPly={entry.index + 1}
-										depth={1}
-										{...context}
-									/>
-								))}
-							</React.Fragment>
-						);
-					})}
+									{pairIndex === 0 && (
+										<Variations
+											key="variants-root"
+											variants={rootVariants}
+											startPly={0}
+											depth={1}
+											{...context}
+										/>
+									)}
+									{variations.map((entry) => (
+										<Variations
+											key={`variants-${entry.move.moveId}`}
+											variants={entry.move.variants}
+											startPly={entry.index + 1}
+											depth={1}
+											{...context}
+										/>
+									))}
+								</React.Fragment>
+							);
+						})}
+					</div>
 				</div>
 			</div>
 			<Controls {...controlActions} />

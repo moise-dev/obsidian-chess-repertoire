@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { scrollOffsetToShow } from '../src/lib/scroll';
+import { overflowEdges, scrollOffsetToShow } from '../src/lib/scroll';
 
 /** A box 100 tall, sitting 50 down the screen. */
 const list = { top: 50, bottom: 150 };
@@ -31,5 +31,61 @@ describe('scrollOffsetToShow', () => {
 
 	it('does not move a move that spans the whole box', () => {
 		assert.equal(scrollOffsetToShow({ top: 50, bottom: 150 }, list), 0);
+	});
+});
+
+describe('scrollOffsetToShow with a margin', () => {
+	it('keeps a move clear of the bottom fade', () => {
+		// In view, but inside the 20 at the bottom the fade covers.
+		assert.equal(scrollOffsetToShow({ top: 130, bottom: 150 }, list, 20), 20);
+	});
+
+	it('keeps a move clear of the top fade', () => {
+		assert.equal(scrollOffsetToShow({ top: 55, bottom: 75 }, list, 20), -15);
+	});
+
+	it('leaves a move clear of both fades alone', () => {
+		assert.equal(scrollOffsetToShow({ top: 70, bottom: 130 }, list, 20), 0);
+	});
+
+	it('gives way on a box too short for the margin', () => {
+		// Half the box at most, or the two insets would cross and every move
+		// would be out of view at once: it centres the move instead.
+		const move = { top: 95, bottom: 105 };
+		assert.equal(scrollOffsetToShow(move, list, 80), -5);
+		assert.equal(
+			scrollOffsetToShow(move, list, 80),
+			scrollOffsetToShow(move, list, 50)
+		);
+	});
+});
+
+describe('overflowEdges', () => {
+	it('reports nothing for a list that fits', () => {
+		assert.deepEqual(
+			overflowEdges({ scrollTop: 0, scrollHeight: 100, clientHeight: 100 }),
+			{ above: false, below: false }
+		);
+	});
+
+	it('reports more below at the top of a long list', () => {
+		assert.deepEqual(
+			overflowEdges({ scrollTop: 0, scrollHeight: 300, clientHeight: 100 }),
+			{ above: false, below: true }
+		);
+	});
+
+	it('reports both in the middle', () => {
+		assert.deepEqual(
+			overflowEdges({ scrollTop: 100, scrollHeight: 300, clientHeight: 100 }),
+			{ above: true, below: true }
+		);
+	});
+
+	it('treats a fraction short of the end as the end', () => {
+		assert.deepEqual(
+			overflowEdges({ scrollTop: 199.4, scrollHeight: 300, clientHeight: 100 }),
+			{ above: true, below: false }
+		);
 	});
 });
