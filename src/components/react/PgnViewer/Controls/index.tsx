@@ -79,14 +79,19 @@ export const Controls = (props: ControlActions) => {
 
 			<span className="cs-controls-divider" />
 
-			<button
-				className="cs-icon-button"
-				title="Flip board"
-				aria-label="Flip the board"
-				onClick={() => props.onFlipButtonClick()}
-			>
-				<FlipVertical2 size={22} />
-			</button>
+			{/* Not on a phone: the board already opens turned for the side the
+			    repertoire is written for, and a drill turns it for itself, so a
+			    flip there was one more button to hit by mistake. */}
+			{!props.isMobile && (
+				<button
+					className="cs-icon-button"
+					title="Flip board"
+					aria-label="Flip the board"
+					onClick={() => props.onFlipButtonClick()}
+				>
+					<FlipVertical2 size={22} />
+				</button>
+			)}
 			<button
 				className={`cs-icon-button${props.isTraining ? ' is-active' : ''}`}
 				title={props.isTraining ? 'Stop training' : 'Train this repertoire'}
@@ -97,7 +102,7 @@ export const Controls = (props: ControlActions) => {
 				<GraduationCap size={22} />
 			</button>
 			{/* Gone on mobile rather than disabled: undo, lock and save only ever
-			    write, and the map zooms with a wheel a phone does not have. Six
+			    write, and the map zooms with a wheel a phone does not have. Five
 			    buttons fit a phone's row at a finger's size; eleven did not. */}
 			{!props.isMobile && (
 				<>
