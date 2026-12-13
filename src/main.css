@@ -11,7 +11,11 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--cs-gap);
-	/* --cs-width is set inline by the resize handle. */
+	/* --cs-width is set inline by the resize handle. Border-box, or the padding
+	   and border land on top of a full width and the widget runs 22px past the
+	   note: invisible in a desktop margin, a cut-off h-file on a phone. The
+	   resize handle measures the border box too, so a drag no longer jumps. */
+	box-sizing: border-box;
 	width: var(--cs-width, 100%);
 	max-width: 100%;
 	padding: var(--cs-gap);
