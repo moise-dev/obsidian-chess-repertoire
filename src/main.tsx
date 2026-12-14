@@ -1,4 +1,4 @@
-import { Chess } from 'chess.js';
+import { Chess, DEFAULT_POSITION } from 'chess.js';
 import { Editor, Notice, Platform, Plugin, normalizePath } from 'obsidian';
 import {
 	CURRENT_DRILL_VERSION,
@@ -49,12 +49,7 @@ import './main.css';
 /** Either a position (FEN) or a game (PGN); `looksLikeFen` tells them apart. */
 export type ChessString = string;
 
-export const ROOT_FEN =
-	'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-
-// TODO:
-// 1) Allow to show the root position
-// 2) Display correct move after removing the last move
+// TODO: Display correct move after removing the last move
 
 /** What a merge did, in one line. */
 const mergeNotice = (merged: number, skipped: number): string =>
@@ -165,7 +160,7 @@ export default class ChessRepertoirePlugin extends Plugin {
 
 						const parsed = isFen
 							? null
-							: parsePgn(chessStringTrimmed, ROOT_FEN, nanoid);
+							: parsePgn(chessStringTrimmed, DEFAULT_POSITION, nanoid);
 
 						if (parsed?.skipped) {
 							new Notice(
@@ -182,7 +177,9 @@ export default class ChessRepertoirePlugin extends Plugin {
 							},
 							moves: parsed?.moves ?? [],
 							rootVariants: parsed?.rootVariants ?? [],
-							rootFEN: isFen ? chessStringTrimmed : parsed?.rootFEN ?? ROOT_FEN,
+							rootFEN: isFen
+								? chessStringTrimmed
+								: parsed?.rootFEN ?? DEFAULT_POSITION,
 						};
 
 						await this.dataAdapter.createStorageFolderIfNotExists();

@@ -27,9 +27,8 @@ export interface ChessgroundProps {
 	 */
 	canDraw: boolean;
 	/**
-	 * Whether `syncShapes` is being listened to. A drill lets arrows be drawn
-	 * and writes none of them down, so the board has to be swept when it ends -
-	 * see the effect below.
+	 * Whether user drawings are sent to `syncShapes`. A drill allows drawing
+	 * without saving anything.
 	 */
 	savesShapes: boolean;
 	isViewOnly: boolean;
@@ -50,7 +49,7 @@ export const ChessgroundWrapper = React.memo(
 		setApi,
 		chess,
 		addMoveToHistory,
-		syncShapes: setShapes,
+		syncShapes,
 		canDraw,
 		savesShapes,
 		isViewOnly,
@@ -94,21 +93,12 @@ export const ChessgroundWrapper = React.memo(
 						// the erase is left to clicks on an empty square or an enemy
 						// piece, and picking up your own piece keeps them.
 						eraseOnClick: false,
-						// Copied, not passed on. This is chessground's own array and
-						// it goes on mutating it, while the state it is handed to
-						// freezes whatever it is given. Freezing it means the next
-						// arrow's `shapes.push` throws - inside chessground's `end`,
-						// before it releases the arrow, which then follows the mouse
-						// around for ever.
-						onChange: (shapes) => {
-							setShapes([...shapes]);
-						},
 					},
 					turnColor: toColor(chess),
 					...config,
 				})
 			);
-		}, [api, chess, config, setApi, setShapes]);
+		}, [api, chess, config, setApi]);
 
 		// Orientation and coordinates, which the board does not derive itself.
 		// Its own effect, or every render of the widget re-applied them.
@@ -142,26 +132,26 @@ export const ChessgroundWrapper = React.memo(
 			api?.set({ viewOnly: isViewOnly });
 		}, [isViewOnly, api]);
 
-		// Whether arrows can be drawn. Its own effect rather than part of
-		// `config`, which is spread over the initial drawable and would take
-		// `onChange` and `eraseOnClick` with it.
+		// Rebind the drawing callback when saving is enabled or disabled, so a
+		// drill cannot write scratch drawings back through an old callback.
 		useEffect(() => {
-			api?.set({ drawable: { enabled: canDraw } });
-		}, [api, canDraw]);
+			api?.set({
+				drawable: {
+					enabled: canDraw,
+					// Chessground keeps mutating its array after the callback returns;
+					// the reducer freezes the array it receives.
+					onChange: savesShapes ? (shapes) => syncShapes([...shapes]) : undefined,
+				},
+			});
+		}, [api, canDraw, savesShapes, syncShapes]);
 
-		// Load Shapes.
-		//
-		// Re-run when the board starts or stops saving them, and not only when
-		// they change: an arrow drawn while it was not saving lives in
-		// chessground alone, and leaving it on the board once the drill or the
-		// lock is over would mean the next arrow drawn is reported alongside it
-		// and the pair of them saved onto the move. The stored arrows are put
-		// back over it instead.
+		// Setting a FEN clears Chessground's drawings, even when revisiting the
+		// same position. Also replace scratch drawings when a drill ends.
 		useEffect(() => {
-			if (shapes) {
-				api?.setShapes([...shapes]);
+			if (api && (shapes.length || api.state.drawable.shapes.length)) {
+				api.setShapes([...shapes]);
 			}
-		}, [api, savesShapes, shapes]);
+		}, [api, chess, savesShapes, shapes]);
 
 		// Plugin-owned decorations, kept apart from the user's own shapes.
 		useEffect(() => {
